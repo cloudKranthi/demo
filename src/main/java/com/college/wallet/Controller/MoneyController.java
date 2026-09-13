@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
+import io.micrometer.core.annotation.Timed;
 import com.college.wallet.repository.PurseRepository;
 import com.college.wallet.repository.UserRepository;
 import com.college.wallet.service.PurseService;
@@ -25,6 +25,7 @@ public class MoneyController {
     private final PurseRepository purseRepository;
     private final UserRepository UserRepository;
     @PostMapping("/addmoney")
+        @Timed(value="add.money",description="Time taken to add money")
     public ResponseEntity<?> addMoney(@RequestBody Map<String,String> request){
         String amount = request.get("amount");
         amount=amount.replaceAll("[^\\d.]", "");// Remove non-numeric characters except decimal point
@@ -35,6 +36,7 @@ public class MoneyController {
         }
     }
     @GetMapping("/getBalance")
+    @Timed(value="get.balance",description="Time taken to fetch balance")
     public ResponseEntity<?> getBalance(){
 
         return ResponseEntity.ok(purseService.getBalance());

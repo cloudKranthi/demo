@@ -27,3 +27,17 @@ app:
 logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - [ReqID:%X{RequestId}] [User:%X{UserPhoneNumber}] - %msg%n"
+management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        user.login: 0.9, 0.95
+        add.money: 0.9, 0.95
+        money.transfer: 0.9, 0.95
+        transaction.history: 0.9, 0.95
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics,prometheus,newrelic"

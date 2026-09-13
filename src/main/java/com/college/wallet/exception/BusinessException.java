@@ -10,5 +10,5 @@ public class BusinessException extends RuntimeException {
     public BusinessException(String message,HttpStatus httpStatus){
         super(message);
         this.httpStatus=httpStatus;
-      }
+      } 
 }

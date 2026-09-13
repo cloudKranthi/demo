@@ -3,10 +3,13 @@ import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
 import com.college.wallet.model.User;
 import com.college.wallet.repository.UserRepository;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -28,11 +31,11 @@ public class JwtService{
                   .setSubject(userId.toString()).setIssuedAt(new Date())
                   .setExpiration(new Date(System.currentTimeMillis()+atexpiry))
                  . signWith(Keys.hmacShaKeyFor(SecretKey.getBytes()),SignatureAlgorithm.HS256)
-                 .compact();
+                 .compact();  
         String rt=Jwts.builder().setSubject(userId.toString()).setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis()+rtexpiry)).signWith(Keys.hmacShaKeyFor(SecretKey.getBytes()),SignatureAlgorithm.HS256).compact();
        return  Map.of("accessToken",at,"refreshToken",rt);
-    }
+    } 
  public String findUserId(String Token){
  return extractClaim(Token,Claims::getSubject);
  }

@@ -26,6 +26,7 @@ import com.college.wallet.service.JwtService;
 import com.college.wallet.service.PurseService;
 import com.college.wallet.service.UserService;
 
+import io.micrometer.core.annotation.Timed;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -42,6 +43,7 @@ public class UserController{
     private final JwtService jwtService;
         
     @PostMapping("/register")
+      @Timed(value="user.registration",description="Time taken to register user")
     public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody RegisterRequest request){
       Role role=Role.USER;
        if(request.getRole()!=null){
@@ -61,6 +63,7 @@ public class UserController{
         return new ResponseEntity<> (userResponse,HttpStatus.CREATED);
     }
   @PostMapping("/login")
+  @Timed(value="user.login",description="Time taken to login user")
   public ResponseEntity<?> loginUser(@Valid @RequestBody User loginRequestUser){
     String normalizedPhoneNumber=userService.NormalizePhoneNumber(loginRequestUser.getPhoneNumber());
     User user= userRepository.findByPhoneNumber(normalizedPhoneNumber).orElseThrow(()->new BusinessException("No such User found",HttpStatus.NOT_FOUND));
@@ -85,6 +88,7 @@ public class UserController{
         return ResponseEntity.ok("Transaction pin changed ");
     }
   @GetMapping("/logout")
+
   public ResponseEntity<?> logoutUser(){
     String phoneNumber=SecurityContextHolder.getContext().getAuthentication().getName();
     userService.logoutUser(phoneNumber);

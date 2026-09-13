@@ -20,16 +20,21 @@ public  class valutService {
     public void adddrip(valuts valut){
          String parentphonenumber=SecurityContextHolder.getContext().getAuthentication().getName();
          valut.setParent_phone_number(parentphonenumber);
-      User user1=userRepository.findByPhoneNumber(parentphonenumber).orElseThrow(()->new BusinessException(null, null));
+      User user1=userRepository.findByPhoneNumber(parentphonenumber).orElseThrow(()->new BusinessException("no such  parent user exists",HttpStatus.NOT_FOUND));
        if(user1==null){
         throw new BusinessException("No such parent phone number present",HttpStatus.NOT_FOUND);
        }
-       User user2=userRepository.findByPhoneNumber(valut.getStudent_phone_number()).orElseThrow(()->new BusinessException(null, null));
+       User user2=userRepository.findByPhoneNumber(valut.getStudent_phone_number()).orElseThrow(()->new BusinessException("no such student  user exists",HttpStatus.NOT_FOUND));
        if(user2==null){
         throw new BusinessException("No such parent phone number present",HttpStatus.NOT_FOUND);
        }
+       try{
         valutRepository.save(valut);
-        String url="http://host.docker.internal:3000/api/adddrip/valut";
+     String url = "http://172.17.0.1:3000/api/adddrip/valut";
         restTemplate.postForObject(url,valut,String.class);
+       }catch(Exception e){
+        e.printStackTrace();
+        throw new BusinessException(e.getMessage(),HttpStatus.INTERNAL_SERVER_ERROR);
+       }
     }
 }

@@ -1,0 +1,13 @@
+common: &default_settings
+  # 1. Your unique account key
+  license_key: 'eu01xe1c5d7c4698106ea842dc1fe3255201NRAL'
+
+  # 2. What the app will be called in the UI
+  app_name: 'College-Wallet-Backend'
+
+  # 3. Ensure this is true to see the "Paths" of your requests
+  distributed_tracing:
+    enabled: true
+
+  # 4. Standard logging for troubleshooting the agent itself
+  log_level: info

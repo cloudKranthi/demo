@@ -9,15 +9,19 @@ import org.springframework.web.bind.annotation.RestController;
 import com.college.wallet.model.valuts;
 import com.college.wallet.service.valutService;
 
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RestController
+
 @RequestMapping("/scheduled")
 public class ValutController {
     private final valutService valutService;
     @PostMapping("/transaction")
-    private ResponseEntity<String> addmoney(@RequestBody valuts valut){
+        @Timed(value="valut.transaction",description="Time taken to process valut transaction")
+    public ResponseEntity<String> addmoney(@RequestBody valuts valut){
      try{
+         System.out.println("came inside controller");
         valutService.adddrip(valut);
         return ResponseEntity.status(HttpStatus.CREATED).body("redis initiated and succefully Transaction occured");
      }

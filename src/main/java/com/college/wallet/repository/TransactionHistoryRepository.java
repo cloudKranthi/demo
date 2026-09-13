@@ -1,5 +1,6 @@
 package com.college.wallet.repository;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -17,5 +18,4 @@ public interface TransactionHistoryRepository extends JpaRepository<Transaction,
            countQuery = "SELECT count(*) FROM transactions", 
            nativeQuery = true)
 Page<Transaction> findByHistory(@Param("phoneNumber") String phoneNumber, Pageable pageable);
-
 }

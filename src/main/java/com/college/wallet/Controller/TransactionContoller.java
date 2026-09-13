@@ -20,6 +20,7 @@ import com.college.wallet.service.PurseService;
 import com.college.wallet.service.TransactionHistoryService;
 import com.college.wallet.service.WalletService;
 
+import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class TransactionContoller {
      private final WalletService walletService;
      private final PurseService purseService;
     @PostMapping("/money-transfer")
+    @Timed(value="money.transfer",description="Time taken to transfer money")
     public ResponseEntity<?> moneyTransfer(@Valid @RequestBody MoneyTransferResponse request,@RequestHeader("idempotencyKey") String idempotencyKey,HttpServletRequest httpServletRequest){
         System.out.println("DEBUG: PIN received in Controller: " + request.pin());
         System.out.println(" Receiver phone number is "+request.receiverPhoneNumber());
@@ -43,9 +45,13 @@ public class TransactionContoller {
        walletService.transferMoney( receiverPhoneNumber,new BigDecimal(Amount), idempotencyKey,clientIp,pin);
         
         
+
+
+       
         return ResponseEntity.status(HttpStatus.CREATED).body("Transaction succesfull");
     }
     @PostMapping("/history")
+    @Timed(value="transaction.history",description="Time taken to fetch transaction history")
     public ResponseEntity<?> getTransactionHistory(
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int limit

@@ -1,23 +1,20 @@
 package com.college.wallet.service;
-
 import java.math.BigDecimal;
-
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.college.wallet.dto.NotificationMessageResponse;
 import com.college.wallet.exception.BusinessException;
 import com.college.wallet.model.Purse;
 import com.college.wallet.model.Transaction;
+import com.college.wallet.model.TransactionStatus;
 import com.college.wallet.model.User;
 import com.college.wallet.repository.PurseRepository;
 import com.college.wallet.repository.TransactionRepositry;
 import com.college.wallet.repository.UserRepository;
-
 import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
@@ -48,18 +45,7 @@ public class MoneyTransferService {
         
     Purse receiverpurse = purseRepository.findByUser(receiverUser)
         .orElseThrow(() -> new BusinessException("Receiver purse not found", HttpStatus.NOT_FOUND));
-            
-
-                if("INACTIVE".equals(senderspurse.getStatus().name())){
-                      throw new BusinessException("Account is not in Active",HttpStatus.FORBIDDEN);
-                    
-                }
-                    
-                else if(("INACTIVE").equals(receiverpurse.getStatus().name())){
-                    throw new BusinessException("Account is not in Active",HttpStatus.FORBIDDEN);
-                      
-                }
-                else if(senderspurse.getBalance().compareTo(Amount)<0){
+                if(senderspurse.getBalance().compareTo(Amount)<0){
                   throw new BusinessException("Insufficient balance",HttpStatus.BAD_REQUEST);
                 }
                 Transaction tx=new Transaction();
@@ -69,7 +55,7 @@ public class MoneyTransferService {
                 tx.setSentBy(senderspurse);
                 tx.setReceivedBy(receiverpurse);
                 tx.setAmount(Amount);
-                
+                tx.setStatus(TransactionStatus.NORMAL);
                 purseRepository.save(senderspurse);
                 purseRepository.save(receiverpurse);
                 transactionRepositry.save(tx);
@@ -77,9 +63,6 @@ public class MoneyTransferService {
                 rabbitTemplate.convertAndSend("notificationExchange","routing.key",msg);
                 System.out.println("✅ Transaction Saved! ID: " + tx.getId());
 System.out.println("✅ Records in DB count: " + transactionRepositry.count());
-               
-                
-            
             }
               }
 

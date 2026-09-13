@@ -10,5 +10,8 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
+COPY newrelic/newrelic.jar /app/newrelic/newrelic.jar
+COPY newrelic/newrelic.yml /app/newrelic/newrelic.yml
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-javaagent:/app/newrelic/newrelic.jar","-jar", "app.jar"]
+
